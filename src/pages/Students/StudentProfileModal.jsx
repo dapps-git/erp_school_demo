@@ -116,9 +116,10 @@ export const StudentProfileModal = ({ isOpen, onClose, studentId }) => {
 
               <div className="space-y-2 text-xs">
                 <div>
-                  <span className="text-slate-400 block text-[10px]">Date of Birth</span>
+                  <span className="text-slate-400 block text-[10px]">Date & Place of Birth</span>
                   <span className="font-medium text-slate-700">
                     {student.dob ? new Date(student.dob).toLocaleDateString('en-GB') : '-'} ({student.gender})
+                    {student.placeOfBirth ? ` • ${student.placeOfBirth}` : ''}
                   </span>
                 </div>
                 <div>
@@ -127,18 +128,52 @@ export const StudentProfileModal = ({ isOpen, onClose, studentId }) => {
                     {student.admissionDate ? new Date(student.admissionDate).toLocaleDateString('en-GB') : '-'}
                   </span>
                 </div>
+                {(student.nationality || student.aadharNumber) && (
+                  <div>
+                    <span className="text-slate-400 block text-[10px]">Nationality / Aadhar</span>
+                    <span className="font-medium text-slate-700">
+                      {student.nationality || '-'} {student.aadharNumber ? `• ${student.aadharNumber}` : ''}
+                    </span>
+                  </div>
+                )}
+                {(student.religion || student.caste || student.category) && (
+                  <div>
+                    <span className="text-slate-400 block text-[10px]">Religion / Caste / Category</span>
+                    <span className="font-medium text-slate-700">
+                      {[student.religion, student.caste, student.category].filter(Boolean).join(' / ')}
+                    </span>
+                  </div>
+                )}
+                {student.dobProof && (
+                  <div>
+                    <span className="text-slate-400 block text-[10px]">DOB Proof</span>
+                    <span className="font-medium text-slate-700">{student.dobProof}</span>
+                  </div>
+                )}
+                {student.identificationMarks && (
+                  <div>
+                    <span className="text-slate-400 block text-[10px]">Identification Marks</span>
+                    <span className="font-medium text-slate-700">{student.identificationMarks}</span>
+                  </div>
+                )}
                 <div>
-                  <span className="text-slate-400 block text-[10px]">Previous School</span>
-                  <span className="font-medium text-slate-700">{student.previousSchool || 'Direct Entry'}</span>
+                  <span className="text-slate-400 block text-[10px]">Last School Attended</span>
+                  <span className="font-medium text-slate-700">
+                    {student.previousSchool || 'Direct Entry'}
+                    {student.lastSchoolPlace ? `, ${student.lastSchoolPlace}` : ''}
+                    {student.lastClassAttended ? ` (${student.lastClassAttended})` : ''}
+                  </span>
                 </div>
-                <div>
-                  <span className="text-slate-400 block text-[10px]">Curriculum Program</span>
-                  <span className="font-medium text-slate-700">{student.course || 'Standard CBSE'}</span>
-                </div>
+                {student.tcNumberAndDate && (
+                  <div>
+                    <span className="text-slate-400 block text-[10px]">TC Number & Date</span>
+                    <span className="font-medium text-slate-700">{student.tcNumberAndDate}</span>
+                  </div>
+                )}
               </div>
             </div>
 
-            {/* Column 2: Parent & Guardian Details */}
+            {/* Column 2: Parent Details */}
             <div className="school-card p-4 space-y-3">
               <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5 border-b border-slate-100 pb-2">
                 <Phone className="w-4 h-4 text-cyan-600" /> Parent Information
@@ -146,27 +181,27 @@ export const StudentProfileModal = ({ isOpen, onClose, studentId }) => {
 
               <div className="space-y-2 text-xs">
                 <div>
-                  <span className="text-slate-400 block text-[10px]">Father's Name</span>
-                  <span className="font-medium text-slate-700">{student.fatherName || '-'}</span>
+                  <span className="text-slate-400 block text-[10px]">Father</span>
+                  <span className="font-medium text-slate-700">
+                    {student.fatherName || '-'}
+                    {student.fatherOccupation ? ` (${student.fatherOccupation})` : ''}
+                  </span>
                 </div>
                 <div>
-                  <span className="text-slate-400 block text-[10px]">Mother's Name</span>
-                  <span className="font-medium text-slate-700">{student.motherName || '-'}</span>
+                  <span className="text-slate-400 block text-[10px]">Mother</span>
+                  <span className="font-medium text-slate-700">
+                    {student.motherName || '-'}
+                    {student.motherOccupation ? ` (${student.motherOccupation})` : ''}
+                  </span>
                 </div>
                 <div>
-                  <span className="text-slate-400 block text-[10px]">Primary Phone</span>
-                  <span className="font-medium text-sky-600 font-mono">{student.parentPhone}</span>
+                  <span className="text-slate-400 block text-[10px]">Father&apos;s / Primary Mobile</span>
+                  <span className="font-medium text-sky-600 font-mono">{student.fatherMobile || student.parentPhone}</span>
                 </div>
-                {student.altPhone && (
+                {(student.motherMobile || student.altPhone) && (
                   <div>
-                    <span className="text-slate-400 block text-[10px]">Alternative Phone</span>
-                    <span className="font-medium text-slate-700 font-mono">{student.altPhone}</span>
-                  </div>
-                )}
-                {student.email && (
-                  <div>
-                    <span className="text-slate-400 block text-[10px]">Email</span>
-                    <span className="font-medium text-slate-700 truncate block">{student.email}</span>
+                    <span className="text-slate-400 block text-[10px]">Mother&apos;s Mobile</span>
+                    <span className="font-medium text-slate-700 font-mono">{student.motherMobile || student.altPhone}</span>
                   </div>
                 )}
               </div>
@@ -202,13 +237,47 @@ export const StudentProfileModal = ({ isOpen, onClose, studentId }) => {
             </div>
           </div>
 
-          {/* Address & Notes */}
-          {(student.address || student.notes) && (
+          {/* Address, Selected Fees & Notes */}
+          {(student.address || student.notes || (student.selectedFees && student.selectedFees.some((f) => f.selected))) && (
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-100 text-xs space-y-2">
               {student.address && (
                 <div className="flex items-start gap-2">
                   <MapPin className="w-4 h-4 text-slate-400 flex-shrink-0 mt-0.5" />
-                  <p className="text-slate-600">{student.address}</p>
+                  <div>
+                    <p className="text-slate-600">{student.address}</p>
+                    {student.sameAsPermanentAddress === false && student.communicationAddress?.houseName && (
+                      <p className="text-slate-500 mt-1">
+                        <span className="font-semibold">Communication Address:</span>{' '}
+                        {[
+                          student.communicationAddress.houseName,
+                          student.communicationAddress.place,
+                          student.communicationAddress.post,
+                          student.communicationAddress.district,
+                          student.communicationAddress.state,
+                          student.communicationAddress.pin,
+                        ]
+                          .filter(Boolean)
+                          .join(', ')}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
+              {student.selectedFees && student.selectedFees.some((f) => f.selected) && (
+                <div className="flex items-start gap-2 pt-1">
+                  <CreditCard className="w-4 h-4 text-sky-500 flex-shrink-0 mt-0.5" />
+                  <div className="flex flex-wrap gap-1.5">
+                    {student.selectedFees
+                      .filter((f) => f.selected)
+                      .map((f, idx) => (
+                        <span
+                          key={idx}
+                          className="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-[11px] text-slate-700"
+                        >
+                          {f.name}: {formatCurrency(f.amount)}
+                        </span>
+                      ))}
+                  </div>
                 </div>
               )}
               {student.notes && (
