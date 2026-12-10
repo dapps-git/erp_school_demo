@@ -100,6 +100,7 @@ export const StudentFormModal = ({ isOpen, onClose, student, onSaved }) => {
 
   const [activeTab, setActiveTab] = useState('basic');
   const [submitting, setSubmitting] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
 
   useEffect(() => {
     if (student) {
@@ -225,8 +226,23 @@ export const StudentFormModal = ({ isOpen, onClose, student, onSaved }) => {
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onloadend = () => {
-      setFormData((prev) => ({ ...prev, photo: reader.result }));
+    reader.onloadend = async () => {
+      const dataUrl = reader.result;
+      setUploadingPhoto(true);
+      try {
+        const res = await api.uploadImage(dataUrl, 'school_erp/students');
+        if (res.success && res.url) {
+          setFormData((prev) => ({ ...prev, photo: res.url }));
+          addToast('Photo uploaded to Cloudinary', 'success');
+        } else {
+          setFormData((prev) => ({ ...prev, photo: dataUrl }));
+        }
+      } catch (err) {
+        addToast(err.message || 'Cloudinary upload failed, using local preview', 'warning');
+        setFormData((prev) => ({ ...prev, photo: dataUrl }));
+      } finally {
+        setUploadingPhoto(false);
+      }
     };
     reader.readAsDataURL(file);
   };
@@ -583,11 +599,12 @@ export const StudentFormModal = ({ isOpen, onClose, student, onSaved }) => {
                       />
                       <button
                         type="button"
+                        disabled={uploadingPhoto}
                         onClick={() => fileInputRef.current?.click()}
                         className="btn-outline btn-sm flex items-center gap-1 whitespace-nowrap"
                       >
                         <Upload className="w-3.5 h-3.5" />
-                        <span>Choose Photo</span>
+                        <span>{uploadingPhoto ? 'Uploading...' : 'Choose Photo'}</span>
                       </button>
                       {formData.photo && (
                         <img

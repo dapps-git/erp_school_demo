@@ -7,8 +7,8 @@ export const Login = () => {
   const { login } = useAuth();
   const { addToast } = useSchool();
 
-  const [email, setEmail] = useState('admin@school.com');
-  const [password, setPassword] = useState('admin123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -26,11 +26,6 @@ export const Login = () => {
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleFillDemo = () => {
-    setEmail('admin@school.com');
-    setPassword('admin123');
   };
 
   return (
@@ -101,7 +96,7 @@ export const Login = () => {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@school.com"
+                  placeholder="school@erpsolution.com"
                   required
                   className="form-input input-with-icon-left"
                 />
@@ -138,25 +133,6 @@ export const Login = () => {
               )}
             </button>
           </form>
-
-          {/* Quick 1-Click Demo Login Helper */}
-          <div className="mt-8 pt-6 border-t border-slate-100">
-            <div className="p-3.5 rounded-2xl bg-sky-50/60 border border-sky-100 flex items-center justify-between">
-              <div>
-                <p className="text-[11px] font-semibold text-sky-900 flex items-center gap-1">
-                  <Sparkles className="w-3.5 h-3.5 text-sky-600" /> Default Demo Account
-                </p>
-                <p className="text-[10px] text-sky-700 font-mono mt-0.5">admin@school.com • admin123</p>
-              </div>
-              <button
-                type="button"
-                onClick={handleFillDemo}
-                className="btn-secondary btn-sm text-[11px] py-1 px-2.5 bg-white shadow-2xs"
-              >
-                Auto Fill
-              </button>
-            </div>
-          </div>
         </div>
       </div>
     </div>
