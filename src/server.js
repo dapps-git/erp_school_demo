@@ -45,6 +45,15 @@ if (process.env.NODE_ENV !== 'production') {
   app.use(morgan('dev'));
 }
 
+// Support cPanel / Passenger subpath deployments (e.g. tweaki.pw/school_erp)
+const basePath = process.env.BASE_PATH || '/school_erp';
+app.use((req, res, next) => {
+  if (basePath && req.url.startsWith(basePath)) {
+    req.url = req.url.slice(basePath.length) || '/';
+  }
+  next();
+});
+
 // API Routes
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/classes', require('./routes/classRoutes'));
